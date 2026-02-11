@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hệ Thống Tra Cứu Phiếu Lương</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 500px;
+            width: 100%;
+            padding: 40px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #333;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .login-form {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        label {
+            color: #333;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        input {
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 15px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .error-message {
+            background: #fee;
+            color: #c33;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 14px;
+            display: none;
+            text-align: center;
+        }
+
+        .payslip {
+            display: none;
+        }
+
+        .payslip-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 15px 15px 0 0;
+            margin: -40px -40px 30px -40px;
+        }
+
+        .payslip-header h2 {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+
+        .payslip-header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .info-section {
+            margin-bottom: 25px;
+        }
+
+        .info-section h3 {
+            color: #667eea;
+            font-size: 16px;
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #f5f5f5;
+        }
+
+        .info-row:last-child {
+            border-bottom: none;
+        }
+
+        .info-label {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .info-value {
+            color: #333;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .salary-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            font-size: 14px;
+        }
+
+        .salary-label {
+            color: #666;
+        }
+
+        .salary-value {
+            color: #333;
+            font-weight: 600;
+        }
+
+        .total-row {
+            background: #f8f9ff;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .total-label {
+            color: #667eea;
+        }
+
+        .total-value {
+            color: #667eea;
+        }
+
+        .logout-btn {
+            background: #f0f0f0;
+            color: #666;
+            margin-top: 20px;
+        }
+
+        .logout-btn:hover {
+            background: #e0e0e0;
+            box-shadow: none;
+            transform: none;
+        }
+
+        .divider {
+            border-top: 2px dashed #e0e0e0;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="loginSection">
+            <div class="header">
+                <h1>🔐 Tra Cứu Phiếu Lương</h1>
+                <p>Vui lòng đăng nhập để xem thông tin lương</p>
+            </div>
+            
+            <div class="error-message" id="errorMessage"></div>
+            
+            <form class="login-form" id="loginForm">
+                <div class="form-group">
+                    <label for="employeeId">Mã nhân viên</label>
+                    <input type="text" id="employeeId" placeholder="Nhập mã nhân viên" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="password">Mật khẩu</label>
+                    <input type="password" id="password" placeholder="Nhập mật khẩu" required>
+                </div>
+                
+                <button type="submit" class="btn">Đăng nhập</button>
+            </form>
+        </div>
+
+        <div class="payslip" id="payslipSection">
+            <div class="payslip-header">
+                <h2>Phiếu Lương</h2>
+                <p id="payslipMonth">Tháng 02/2026</p>
+            </div>
+
+            <div class="info-section">
+                <h3>Thông tin nhân viên</h3>
+                <div class="info-row">
+                    <span class="info-label">Mã NV:</span>
+                    <span class="info-value" id="empId"></span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Họ tên:</span>
+                    <span class="info-value" id="empName"></span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Chức vụ:</span>
+                    <span class="info-value" id="empPosition"></span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Bộ phận:</span>
+                    <span class="info-value" id="empDepartment"></span>
+                </div>
+            </div>
+
+            <div class="info-section">
+                <h3>Chi tiết lương</h3>
+                <div class="salary-row">
+                    <span class="salary-label">Lương cơ bản:</span>
+                    <span class="salary-value" id="baseSalary"></span>
+                </div>
+                <div class="salary-row">
+                    <span class="salary-label">Phụ cấp:</span>
+                    <span class="salary-value" id="allowance"></span>
+                </div>
+                <div class="salary-row">
+                    <span class="salary-label">Thưởng:</span>
+                    <span class="salary-value" id="bonus"></span>
+                </div>
+                <div class="salary-row">
+                    <span class="salary-label">Tăng ca:</span>
+                    <span class="salary-value" id="overtime"></span>
+                </div>
+                
+                <div class="divider"></div>
+                
+                <div class="salary-row">
+                    <span class="salary-label">Bảo hiểm:</span>
+                    <span class="salary-value" id="insurance"></span>
+                </div>
+                <div class="salary-row">
+                    <span class="salary-label">Thuế TNCN:</span>
+                    <span class="salary-value" id="tax"></span>
+                </div>
+                <div class="salary-row">
+                    <span class="salary-label">Khác (trừ):</span>
+                    <span class="salary-value" id="other"></span>
+                </div>
+                
+                <div class="total-row">
+                    <span class="total-label">Thực lãnh:</span>
+                    <span class="total-value" id="netSalary"></span>
+                </div>
+            </div>
+
+            <button class="btn logout-btn" onclick="logout()">Đăng xuất</button>
+        </div>
+    </div>
+
+    <script>
+        // Dữ liệu mẫu - Trong thực tế nên lưu trên server
+        const employees = {
+            'NV001': {
+                password: '123456',
+                name: 'Nguyễn Văn An',
+                position: 'Nhân viên',
+                department: 'Kinh doanh',
+                baseSalary: 12000000,
+                allowance: 2000000,
+                bonus: 1500000,
+                overtime: 800000,
+                insurance: 1100000,
+                tax: 500000,
+                other: 0
+            },
+            'NV002': {
+                password: 'abcd1234',
+                name: 'Trần Thị Bình',
+                position: 'Trưởng phòng',
+                department: 'Nhân sự',
+                baseSalary: 18000000,
+                allowance: 3000000,
+                bonus: 2500000,
+                overtime: 0,
+                insurance: 1800000,
+                tax: 1200000,
+                other: 0
+            },
+            'NV003': {
+                password: 'pass123',
+                name: 'Lê Văn Cường',
+                position: 'Kỹ sư',
+                department: 'Công nghệ',
+                baseSalary: 15000000,
+                allowance: 2500000,
+                bonus: 2000000,
+                overtime: 1200000,
+                insurance: 1400000,
+                tax: 800000,
+                other: 0
+            }
+        };
+
+        const loginForm = document.getElementById('loginForm');
+        const loginSection = document.getElementById('loginSection');
+        const payslipSection = document.getElementById('payslipSection');
+        const errorMessage = document.getElementById('errorMessage');
+
+        loginForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const employeeId = document.getElementById('employeeId').value.trim().toUpperCase();
+            const password = document.getElementById('password').value;
+            
+            if (employees[employeeId] && employees[employeeId].password === password) {
+                showPayslip(employeeId);
+            } else {
+                showError('Mã nhân viên hoặc mật khẩu không đúng!');
+            }
+        });
+
+        function showError(message) {
+            errorMessage.textContent = message;
+            errorMessage.style.display = 'block';
+            setTimeout(() => {
+                errorMessage.style.display = 'none';
+            }, 3000);
+        }
+
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('vi-VN', {
+                style: 'currency',
+                currency: 'VND'
+            }).format(amount);
+        }
+
+        function showPayslip(employeeId) {
+            const emp = employees[employeeId];
+            
+            // Điền thông tin nhân viên
+            document.getElementById('empId').textContent = employeeId;
+            document.getElementById('empName').textContent = emp.name;
+            document.getElementById('empPosition').textContent = emp.position;
+            document.getElementById('empDepartment').textContent = emp.department;
+            
+            // Điền thông tin lương
+            document.getElementById('baseSalary').textContent = formatCurrency(emp.baseSalary);
+            document.getElementById('allowance').textContent = formatCurrency(emp.allowance);
+            document.getElementById('bonus').textContent = formatCurrency(emp.bonus);
+            document.getElementById('overtime').textContent = formatCurrency(emp.overtime);
+            document.getElementById('insurance').textContent = '-' + formatCurrency(emp.insurance);
+            document.getElementById('tax').textContent = '-' + formatCurrency(emp.tax);
+            document.getElementById('other').textContent = emp.other > 0 ? '-' + formatCurrency(emp.other) : formatCurrency(0);
+            
+            // Tính lương thực lãnh
+            const netSalary = emp.baseSalary + emp.allowance + emp.bonus + emp.overtime 
+                            - emp.insurance - emp.tax - emp.other;
+            document.getElementById('netSalary').textContent = formatCurrency(netSalary);
+            
+            // Chuyển màn hình
+            loginSection.style.display = 'none';
+            payslipSection.style.display = 'block';
+        }
+
+        function logout() {
+            loginSection.style.display = 'block';
+            payslipSection.style.display = 'none';
+            document.getElementById('employeeId').value = '';
+            document.getElementById('password').value = '';
+        }
+    </script>
+</body>
+</html>
